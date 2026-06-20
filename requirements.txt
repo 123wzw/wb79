@@ -1,0 +1,5 @@
+grpcio>=1.60.0
+grpcio-tools>=1.60.0
+clickhouse-driver>=0.2.6
+flask>=3.0.0
+flask-cors>=4.0.0

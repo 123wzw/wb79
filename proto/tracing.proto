@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package tracing;
+
+service CallChain {
+    rpc Process (Request) returns (Response);
+}
+
+message Request {
+    string trace_id = 1;
+    string payload = 2;
+    int32 delay_ms = 3;
+}
+
+message Response {
+    string trace_id = 1;
+    string result = 2;
+    int32 status_code = 3;
+}
+
+message SpanData {
+    string trace_id = 1;
+    string span_id = 2;
+    string parent_span_id = 3;
+    string service_name = 4;
+    string operation = 5;
+    int64 start_time_us = 6;
+    int64 duration_us = 7;
+    int32 status_code = 8;
+    string request_params = 9;
+}
+
+service CollectorService {
+    rpc ReportSpan (SpanData) returns (ReportResponse);
+}
+
+message ReportResponse {
+    bool ok = 1;
+}
+
+service CollectorHTTPService {
+    rpc QueryLatency (LatencyQuery) returns (LatencyResponse);
+}
+
+message LatencyQuery {
+    string service_name = 1;
+    int64 start_time_us = 2;
+    int64 end_time_us = 3;
+    int32 interval_seconds = 4;
+}
+
+message LatencyPoint {
+    int64 time_bucket_us = 1;
+    double avg_duration_us = 2;
+    int64 span_count = 3;
+}
+
+message LatencyResponse {
+    string service_name = 1;
+    repeated LatencyPoint points = 2;
+}
